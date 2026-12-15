@@ -1466,3 +1466,12 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .spinner { animation: none; }
 }
+
+/* Keep recurring-plan actions visible; transparent controls were hard to discover. */
+.recurring-row .row-actions,
+.recurring-row .row-actions .icon-button,
+.recurring-row .row-actions svg {
+    opacity: 1 !important;
+      visibility: visible !important;
+      }
+
