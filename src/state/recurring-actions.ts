@@ -28,6 +28,18 @@ export function updateRecurringPlan(workspace: Workspace, id: string, input: Rec
   };
 }
 
+export function deleteRecurringPlan(workspace: Workspace, id: string, now: string): Workspace {
+  const taskIds = new Set(workspace.tasks.filter((task) => task.recurringPlanId === id).map((task) => task.id));
+  return {
+    ...workspace,
+    recurringPlans: workspace.recurringPlans.filter((plan) => plan.id !== id),
+    recurringOccurrences: workspace.recurringOccurrences.filter((occurrence) => occurrence.recurringPlanId !== id),
+    tasks: workspace.tasks.filter((task) => task.recurringPlanId !== id),
+    workEntries: workspace.workEntries.map((entry) => taskIds.has(entry.taskId ?? "") ? { ...entry, taskId: null, updatedAt: now } : entry),
+    focusSessions: workspace.focusSessions.map((session) => taskIds.has(session.taskId ?? "") ? { ...session, taskId: null } : session),
+  };
+}
+
 export function setRecurringPlanStatus(workspace: Workspace, id: string, status: "active" | "paused" | "terminated", now: string): Workspace {
   return {
     ...workspace,

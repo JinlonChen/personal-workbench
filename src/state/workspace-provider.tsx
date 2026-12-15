@@ -31,7 +31,7 @@ import type {
 } from "@/domain/types";
 import { useAuth } from "./auth-provider";
 import { persistFocusSession } from "./focus-session-action";
-import { buildRecurringPlan, setRecurringPlanStatus, syncRecurringTaskStatus, updateRecurringPlan as updatePlanState } from "./recurring-actions";
+import { buildRecurringPlan, deleteRecurringPlan as deletePlanState, setRecurringPlanStatus, syncRecurringTaskStatus, updateRecurringPlan as updatePlanState } from "./recurring-actions";
 
 interface WorkspaceContextValue {
   workspace: Workspace;
@@ -64,6 +64,7 @@ interface WorkspaceContextValue {
   resetWorkspace: () => Promise<void>;
   createRecurringPlan: (input: RecurringPlanInput) => Promise<void>;
   updateRecurringPlan: (id: string, input: RecurringPlanInput) => Promise<void>;
+  deleteRecurringPlan: (id: string) => Promise<void>;
   pauseRecurringPlan: (id: string) => Promise<void>;
   resumeRecurringPlan: (id: string) => Promise<void>;
   terminateRecurringPlan: (id: string) => Promise<void>;
@@ -318,6 +319,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     await reconcileRecurringNow();
   }
 
+  async function deleteRecurringPlan(id: string) {
+    const current = workspaceRef.current;
+    if (!current) return;
+    await replaceWorkspace(deletePlanState(current, id, new Date().toISOString()));
+  }
+
   async function changeRecurringPlanStatus(id: string, status: "active" | "paused" | "terminated") {
     if (!workspace) return;
     const next = setRecurringPlanStatus(workspace, id, status, new Date().toISOString());
@@ -471,7 +478,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <WorkspaceContext.Provider value={{ workspace, saveStatus, error, syncMode, migrationPending, replaceWorkspace, migrateLocalData, startFreshCloudWorkspace, createFocusProject, updateFocusProject, deleteFocusProject, createTask, updateTask, deleteTask, rollTaskToTomorrow, createWorkEntry, updateWorkEntry, deleteWorkEntry, createLearningEntry, updateLearningEntry, deleteLearningEntry, createThoughtEntry, updateThoughtEntry, deleteThoughtEntry, upsertReview, createFocusSession, updateProfile, resetWorkspace, createRecurringPlan, updateRecurringPlan, pauseRecurringPlan, resumeRecurringPlan, terminateRecurringPlan, skipRecurringPlanOccurrence, reconcileRecurringNow }}>
+    <WorkspaceContext.Provider value={{ workspace, saveStatus, error, syncMode, migrationPending, replaceWorkspace, migrateLocalData, startFreshCloudWorkspace, createFocusProject, updateFocusProject, deleteFocusProject, createTask, updateTask, deleteTask, rollTaskToTomorrow, createWorkEntry, updateWorkEntry, deleteWorkEntry, createLearningEntry, updateLearningEntry, deleteLearningEntry, createThoughtEntry, updateThoughtEntry, deleteThoughtEntry, upsertReview, createFocusSession, updateProfile, resetWorkspace, createRecurringPlan, updateRecurringPlan, deleteRecurringPlan, pauseRecurringPlan, resumeRecurringPlan, terminateRecurringPlan, skipRecurringPlanOccurrence, reconcileRecurringNow }}>
       {children}
       {migrationPending ? <MigrationDialog onUpload={() => void migrateLocalData()} onStartFresh={() => void startFreshCloudWorkspace()} /> : null}
     </WorkspaceContext.Provider>
